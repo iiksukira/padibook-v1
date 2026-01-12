@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    // Output settings
+    "rootDir": "./src",
+    "outDir": "./dist",
+
+    // Module & target environment
+    "module": "commonjs",
+    "target": "esnext",
+
+    // Type definitions
+    "types": ["node"],
+    "typeRoots": ["./node_modules/@types", "./src/types"],
+
+    // Output options
+    "sourceMap": true,
+    "declaration": true,
+    "declarationMap": true,
+
+    // Strict type checking
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+
+    // Module resolution
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+
+    // Other options
+    "jsx": "react-jsx",
+    "verbatimModuleSyntax": true,
+    "noUncheckedSideEffectImports": true,
+    "skipLibCheck": true
+  },
+  "include": ["src", "src/types"]
+}

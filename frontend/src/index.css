@@ -1,0 +1,161 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* === Font global === */
+html,
+body,
+#root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+/* === Warna dasar === */
+:root {
+  --blue-rice: #2563eb;
+  --gold: #f59e0b;
+  --soil-brown: #8b5a2b;
+  --blue-600: #2563eb;
+  --blue-700: #163b9f;
+
+  --bg: #f7fafc;
+  --surface: #ffffff;
+  --text: #0f1724;
+  --muted: #6b7280;
+
+  --shadow-soft: 0 6px 18px rgba(15, 23, 42, 0.06);
+  --shadow-strong: 0 12px 36px rgba(2, 6, 23, 0.12);
+  --radius: 8px;
+  --transition: 240ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* === Dark theme === */
+[data-theme="dark"] {
+  --bg: #242c3c;
+  --surface: #141414;
+  --text: #e6eef8;
+  --muted: #9aa6b2;
+}
+
+/* === Sidebar ala Ant Design === */
+.ant-layout-sider {
+  background: var(--blue-700) !important;
+  color: #fff !important;
+}
+
+.ant-menu-dark {
+  background: transparent !important;
+  color: #fff !important;
+  font-size: 14px;
+}
+
+.ant-menu-dark .ant-menu-item {
+  border-radius: var(--radius);
+  transition: background var(--transition), color var(--transition);
+}
+
+.ant-menu-dark .ant-menu-item:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.ant-menu-dark .ant-menu-item-selected {
+  background-color: var(--blue-600) !important;
+  color: #fff !important;
+  font-weight: 600;
+}
+
+/* === Header === */
+.app-header {
+  background: var(--surface);
+  border-bottom: 1px solid #f0f0f0;
+  transition: background var(--transition), color var(--transition);
+}
+
+/* === Card === */
+.app-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  padding: 1.25rem;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.app-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-strong);
+}
+
+.card-buy {
+  border-top: 4px solid #2e7d32;
+}
+.card-sell {
+  border-top: 4px solid #1565c0;
+}
+.card-profit {
+  border-top: 4px solid #f9a825;
+}
+.card-stock {
+  border-top: 4px solid #6d4c41;
+}
+
+/* === Buttons === */
+.btn-primary {
+  background: linear-gradient(90deg, var(--blue-rice), var(--blue-600));
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.5rem 1rem;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.18);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.25);
+}
+
+/* === Tabel Transaksi === */
+.themed-table .ant-table {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.themed-table .ant-table-thead > tr > th {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  border-bottom: 1px solid var(--muted);
+}
+
+.themed-table .ant-table-tbody > tr > td {
+  background: var(--surface);
+  color: var(--text);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+[data-theme="dark"] .themed-table .ant-table-tbody > tr > td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* === Hover row di tabel transaksi === */
+.themed-table .ant-table-tbody > tr:hover > td {
+  background-color: rgba(
+    37,
+    99,
+    235,
+    0.08
+  ) !important; /* biru-600 transparan */
+  transition: background var(--transition);
+}
+
+/* Dark mode hover */
+[data-theme="dark"] .themed-table .ant-table-tbody > tr:hover > td {
+  background-color: rgba(255, 255, 255, 0.06) !important; /* soft white glow */
+}
+
+.report-header {
+  font-size: 1.8rem;
+  font-weight: bold;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
