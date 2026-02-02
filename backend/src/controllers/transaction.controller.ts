@@ -11,11 +11,11 @@ const { db } = require("../config/db");
 // Ambil semua transaksi
 exports.getAllTransactions = async function (
   req: typeof AuthRequest,
-  res: Response
+  res: Response,
 ) {
   try {
     const [rows] = await db.query(
-      "SELECT id, type, date, qty_kg, price_per_kg, (qty_kg * price_per_kg) AS total FROM transactions ORDER BY date DESC"
+      "SELECT id, type, date, qty_kg, price_per_kg, shipping_cost_total, distance_km, (qty_kg * price_per_kg) AS total FROM transactions ORDER BY date DESC",
     );
     res.json(rows);
   } catch (err) {
@@ -27,9 +27,10 @@ exports.getAllTransactions = async function (
 // Tambah transaksi
 exports.createTransaction = async function (
   req: typeof AuthRequest,
-  res: Response
+  res: Response,
 ) {
-  const { type, date, qty_kg, price_per_kg } = req.body;
+  const { type, date, qty_kg, price_per_kg, shipping_cost_total, distance_km } =
+    req.body;
   const user_id = req.user?.id;
 
   if (!type || !date || !qty_kg || !price_per_kg || !user_id) {
@@ -37,7 +38,15 @@ exports.createTransaction = async function (
   }
 
   try {
-    await addTransaction(type, date, qty_kg, price_per_kg, user_id);
+    await addTransaction(
+      type,
+      date,
+      qty_kg,
+      price_per_kg,
+      user_id,
+      shipping_cost_total ?? null,
+      distance_km ?? null,
+    );
     res.status(201).json({ message: "Transaksi berhasil ditambahkan" });
   } catch (err) {
     console.error("[transaksi] error tambah:", err);
@@ -48,10 +57,11 @@ exports.createTransaction = async function (
 // Update transaksi
 exports.updateTransaction = async function (
   req: typeof AuthRequest,
-  res: Response
+  res: Response,
 ) {
   const { id } = req.params;
-  const { type, date, qty_kg, price_per_kg } = req.body;
+  const { type, date, qty_kg, price_per_kg, shipping_cost_total, distance_km } =
+    req.body;
 
   if (!type || !date || !qty_kg || !price_per_kg) {
     return res.status(400).json({ message: "Data tidak lengkap" });
@@ -59,8 +69,16 @@ exports.updateTransaction = async function (
 
   try {
     await db.query(
-      "UPDATE transactions SET type = ?, date = ?, qty_kg = ?, price_per_kg = ? WHERE id = ?",
-      [type, date, qty_kg, price_per_kg, id]
+      "UPDATE transactions SET type = ?, date = ?, qty_kg = ?, price_per_kg = ?, shipping_cost_total = ?, distance_km = ? WHERE id = ?",
+      [
+        type,
+        date,
+        qty_kg,
+        price_per_kg,
+        shipping_cost_total ?? null,
+        distance_km ?? null,
+        id,
+      ],
     );
     res.json({ message: "Transaksi berhasil diupdate" });
   } catch (err) {
@@ -72,7 +90,7 @@ exports.updateTransaction = async function (
 // Hapus transaksi
 exports.deleteTransaction = async function (
   req: typeof AuthRequest,
-  res: Response
+  res: Response,
 ) {
   const { id } = req.params;
   try {

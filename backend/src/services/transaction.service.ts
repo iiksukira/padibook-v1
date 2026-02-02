@@ -5,12 +5,22 @@ exports.addTransaction = async function (
   date: string,
   qty_kg: number,
   price_per_kg: number,
-  user_id: number
+  user_id: number,
+  shipping_cost_total: number | null,
+  distance_km: number | null,
 ) {
   // Insert transaksi dengan kolom total
   await db.query(
-    "INSERT INTO transactions (type, date, qty_kg, price_per_kg, user_id) VALUES (?, ?, ?, ?, ?)",
-    [type, date, qty_kg, price_per_kg, user_id]
+    "INSERT INTO transactions (type, date, qty_kg, price_per_kg, shipping_cost_total, distance_km, user_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    [
+      type,
+      date,
+      qty_kg,
+      price_per_kg,
+      shipping_cost_total,
+      distance_km,
+      user_id,
+    ],
   );
 
   // Update stok otomatis (gabung qty kalau tanggal sama)
@@ -18,13 +28,13 @@ exports.addTransaction = async function (
     await db.query(
       `INSERT INTO stock (date, qty_in, qty_out) VALUES (?, ?, 0)
        ON DUPLICATE KEY UPDATE qty_in = qty_in + VALUES(qty_in)`,
-      [date, qty_kg]
+      [date, qty_kg],
     );
   } else {
     await db.query(
       `INSERT INTO stock (date, qty_in, qty_out) VALUES (?, 0, ?)
        ON DUPLICATE KEY UPDATE qty_out = qty_out + VALUES(qty_out)`,
-      [date, qty_kg]
+      [date, qty_kg],
     );
   }
 };
@@ -42,7 +52,7 @@ exports.getReport = async function (period: "daily" | "weekly" | "monthly") {
        SUM(CASE WHEN type='buy' THEN total ELSE 0 END) AS profit_loss
      FROM transactions
      WHERE date >= DATE_SUB(CURDATE(), INTERVAL ? DAY)`,
-    [days]
+    [days],
   );
   return rows[0];
 };

@@ -4,9 +4,6 @@ const jwt = require("jsonwebtoken");
 import type { Request, Response, NextFunction } from "express";
 const JWT_SECRET = process.env.JWT_SECRET || "rahasia_padi";
 
-/**
- * Middleware autentikasi: cek JWT dan inject req.user
- */
 function authenticate(req: Request, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
   if (!authHeader) return res.status(401).json({ message: "Token tidak ada" });
@@ -21,9 +18,6 @@ function authenticate(req: Request, res: Response, next: NextFunction) {
   }
 }
 
-/**
- * Middleware otorisasi: cek role user
- */
 function authorize(roles: string[]): {
   (req: Request, res: Response, next: NextFunction): void;
 } {

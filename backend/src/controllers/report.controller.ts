@@ -3,6 +3,7 @@ const db = require("../config/db").db;
 const { generateExcelReport } = require("../utils/exportExcel");
 const { generatePDFReport } = require("../utils/exportPDF");
 
+// ===== EXPORT LAPORAN =====
 exports.exportReport = async function (
   req: typeof Request,
   res: typeof Response
@@ -15,9 +16,12 @@ exports.exportReport = async function (
 
   try {
     const [rows] = await db.query(
-      `SELECT date, type, qty_kg, price_per_kg, (qty_kg * price_per_kg) AS total
-       FROM transactions 
-       WHERE date >= DATE_SUB(CURDATE(), INTERVAL ? DAY)`,
+      `SELECT LOWER(type) AS type,
+          SUM(qty_kg * price_per_kg) AS total_rp,
+          SUM(qty_kg) AS total_kg
+   FROM transactions
+   WHERE date >= DATE_SUB(NOW(), INTERVAL ? DAY)
+   GROUP BY LOWER(type)`,
       [days]
     );
 
@@ -45,12 +49,15 @@ exports.exportReport = async function (
     }
 
     res.status(400).json({ message: "Format tidak valid" });
-  } catch (err) {
+  } catch (err: any) {
     console.error("[report] error export:", err);
-    res.status(500).json({ message: "Error export laporan", error: err });
+    res
+      .status(500)
+      .json({ message: "Error export laporan", error: err.message });
   }
 };
 
+// ===== LAPORAN RINGKASAN =====
 exports.report = async function (req: typeof Request, res: typeof Response) {
   const { period } = req.params;
 
@@ -60,11 +67,11 @@ exports.report = async function (req: typeof Request, res: typeof Response) {
 
   try {
     const [rows] = await db.query(
-      `SELECT LOWER(type) AS type, SUM(qty_kg * price_per_kg) AS total
+      `SELECT LOWER(type) AS type,
+          SUM(qty_kg * price_per_kg) AS total_rp,
+          SUM(qty_kg) AS total_kg
    FROM transactions
    WHERE date >= DATE_SUB(NOW(), INTERVAL ? DAY)
-     AND status = 'active' -- jika ada
-     AND is_deleted = 0    -- jika ada
    GROUP BY LOWER(type)`,
       [days]
     );
@@ -75,13 +82,16 @@ exports.report = async function (req: typeof Request, res: typeof Response) {
     let total_sell_kg = 0;
 
     rows.forEach((r: { type: string; total_rp: number; total_kg: number }) => {
-      if (r.type === "buy") {
-        total_buy += r.total_rp || 0;
-        total_buy_kg += r.total_kg || 0;
-      }
-      if (r.type === "sell") {
-        total_sell += r.total_rp || 0;
-        total_sell_kg += r.total_kg || 0;
+      const type = r.type?.toLowerCase();
+      const totalRp = Number(r.total_rp) || 0;
+      const totalKg = Number(r.total_kg) || 0;
+
+      if (type === "buy") {
+        total_buy += totalRp;
+        total_buy_kg += totalKg;
+      } else if (type === "sell") {
+        total_sell += totalRp;
+        total_sell_kg += totalKg;
       }
     });
 
@@ -91,15 +101,15 @@ exports.report = async function (req: typeof Request, res: typeof Response) {
     res.json({
       total_buy,
       total_sell,
-      profit_loss,
+      profit_loss: total_sell - total_buy,
       total_buy_kg,
       total_sell_kg,
-      stock_kg,
+      stock_kg: total_buy_kg - total_sell_kg,
     });
-  } catch (err) {
+  } catch (err: any) {
     console.error("[report] error summary:", err);
     res
       .status(500)
-      .json({ message: "Error ambil laporan", error: String(err) });
+      .json({ message: "Error ambil laporan", error: err.message });
   }
 };
