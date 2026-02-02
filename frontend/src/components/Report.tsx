@@ -41,8 +41,8 @@ export default function Report() {
     profitLoss: language === "en" ? "Profit / Loss" : "Laba/Rugi",
     stock: language === "en" ? "Current Stock" : "Stok Saat Ini",
     available: language === "en" ? "Available" : "Tersedia",
-    exportPdf: language === "en" ? "Export PDF" : "Export PDF",
-    exportExcel: language === "en" ? "Export Excel" : "Export Excel",
+    exportPdf: language === "en" ? "Download PDF" : "Unduh PDF",
+    exportExcel: language === "en" ? "Download Excel" : "Unduh Excel",
   };
 
   useEffect(() => {
@@ -50,10 +50,9 @@ export default function Report() {
     let active = true;
     (async () => {
       try {
-        const res = await axios.get(
-          `http://localhost:3000/transactions/report/${period}`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
+        const res = await axios.get(`http://localhost:3000/reports/${period}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         if (active) setReport(res.data);
       } catch (err: any) {
         if (active)
@@ -67,11 +66,24 @@ export default function Report() {
     };
   }, [token, period, language]);
 
-  const handleExport = (format: "pdf" | "excel") => {
-    window.open(
-      `http://localhost:3000/transactions/report/${period}/${format}?token=${token}`,
-      "_blank"
-    );
+  const handleExport = async (format: "pdf" | "excel") => {
+    try {
+      const res = await axios.get(
+        `http://localhost:3000/reports/${period}/${format}`,
+        { headers: { Authorization: `Bearer ${token}` }, responseType: "blob" }
+      );
+      const blob = new Blob([res.data]);
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `report-${period}.${format}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err: any) {
+      message.error("Gagal export laporan: " + (err?.message || ""));
+    }
   };
 
   const totalBuyRp = report?.total_buy ?? 0;
@@ -108,8 +120,16 @@ export default function Report() {
             }
             className="app-card card-buy"
           >
-            <p>{formatRupiah(totalBuyRp)}</p>
-            <p>{formatNumber(totalBuyKg)} kg</p>
+            <p style={{ fontWeight: 700 }}>{formatRupiah(totalBuyRp)}</p>
+            <p
+              style={{
+                fontSize: 16,
+                fontWeight: 700,
+                color: "var(--green-rice)",
+              }}
+            >
+              {formatNumber(totalBuyKg)} kg
+            </p>
           </Card>
         </Col>
         <Col xs={24} sm={12} md={6}>
@@ -121,8 +141,10 @@ export default function Report() {
             }
             className="app-card card-sell"
           >
-            <p>{formatRupiah(totalSellRp)}</p>
-            <p>{formatNumber(totalSellKg)} kg</p>
+            <p style={{ fontWeight: 700 }}>{formatRupiah(totalSellRp)}</p>
+            <p style={{ fontSize: 16, fontWeight: 700, color: "var(--gold)" }}>
+              {formatNumber(totalSellKg)} kg
+            </p>
           </Card>
         </Col>
         <Col xs={24} sm={12} md={6}>
@@ -137,11 +159,18 @@ export default function Report() {
             <p
               style={{
                 color: profitLoss >= 0 ? "var(--success)" : "var(--danger)",
+                fontWeight: 700,
               }}
             >
               {formatRupiah(profitLoss)}
             </p>
-            <p>
+            <p
+              style={{
+                fontSize: 16,
+                fontWeight: 700,
+                color: "var(--soil-brown)",
+              }}
+            >
               {profitLoss >= 0
                 ? language === "en"
                   ? "Profit"
@@ -161,8 +190,16 @@ export default function Report() {
             }
             className="app-card card-stock"
           >
-            <p>{formatNumber(stockKg)} kg</p>
-            <p>{L.available}</p>
+            <p style={{ fontWeight: 700 }}>{formatNumber(stockKg)} kg</p>
+            <p
+              style={{
+                fontSize: 16,
+                fontWeight: 700,
+                color: "var(--blue-600)",
+              }}
+            >
+              {L.available}
+            </p>
           </Card>
         </Col>
       </Row>

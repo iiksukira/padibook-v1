@@ -14,12 +14,14 @@ export async function createTransaction(
   date: string,
   qty_kg: number,
   price_per_kg: number,
-  token: string
+  token: string,
+  shipping_cost_total?: number,
+  distance_km?: number,
 ) {
   const res = await axios.post(
     API_URL,
-    { type, date, qty_kg, price_per_kg },
-    { headers: { Authorization: `Bearer ${token}` } }
+    { type, date, qty_kg, price_per_kg, shipping_cost_total, distance_km },
+    { headers: { Authorization: `Bearer ${token}` } },
   );
   return res.data;
 }
@@ -30,12 +32,14 @@ export async function updateTransaction(
   date: string,
   qty_kg: number,
   price_per_kg: number,
-  token: string
+  token: string,
+  shipping_cost_total?: number,
+  distance_km?: number,
 ) {
   const res = await axios.put(
     `http://localhost:3000/transactions/${id}`,
-    { type, date, qty_kg, price_per_kg },
-    { headers: { Authorization: `Bearer ${token}` } }
+    { type, date, qty_kg, price_per_kg, shipping_cost_total, distance_km },
+    { headers: { Authorization: `Bearer ${token}` } },
   );
   return res.data;
 }

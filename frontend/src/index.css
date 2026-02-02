@@ -6,9 +6,10 @@
 html,
 body,
 #root {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
 }
 
 /* === Warna dasar === */
@@ -52,7 +53,9 @@ body,
 
 .ant-menu-dark .ant-menu-item {
   border-radius: var(--radius);
-  transition: background var(--transition), color var(--transition);
+  transition:
+    background var(--transition),
+    color var(--transition);
 }
 
 .ant-menu-dark .ant-menu-item:hover {
@@ -69,7 +72,9 @@ body,
 .app-header {
   background: var(--surface);
   border-bottom: 1px solid #f0f0f0;
-  transition: background var(--transition), color var(--transition);
+  transition:
+    background var(--transition),
+    color var(--transition);
 }
 
 /* === Card === */
@@ -78,7 +83,9 @@ body,
   border-radius: var(--radius);
   box-shadow: var(--shadow-soft);
   padding: 1.25rem;
-  transition: transform var(--transition), box-shadow var(--transition);
+  transition:
+    transform var(--transition),
+    box-shadow var(--transition);
 }
 .app-card:hover {
   transform: translateY(-4px);
@@ -106,7 +113,9 @@ body,
   border-radius: var(--radius);
   padding: 0.5rem 1rem;
   box-shadow: 0 6px 18px rgba(37, 99, 235, 0.18);
-  transition: transform var(--transition), box-shadow var(--transition);
+  transition:
+    transform var(--transition),
+    box-shadow var(--transition);
 }
 .btn-primary:hover {
   transform: translateY(-2px);

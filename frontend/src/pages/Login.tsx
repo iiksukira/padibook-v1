@@ -3,6 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { login } from "../services/authService";
 import { useAuth } from "../context/useAuth";
 
+// Import logo
+import Logo from "../assets/PadiBookV1.png";
+
 export default function Login() {
   const { login: setAuth } = useAuth();
   const navigate = useNavigate();
@@ -15,10 +18,9 @@ export default function Login() {
     setLoading(true);
     try {
       const data = await login(username, password);
-      setAuth(data.token, data.role); // role sudah lowercase dari authService
+      setAuth(data.token, data.role);
       alert("Login berhasil!");
 
-      // Redirect sesuai role (lowercase)
       if (data.role === "superadmin") {
         navigate("/superadmin");
       } else if (data.role === "admin") {
@@ -38,12 +40,19 @@ export default function Login() {
       <div className="w-full max-w-md bg-white rounded-2xl shadow-lg overflow-hidden">
         <div className="p-8">
           <div className="text-center mb-6">
+            {/* Logo */}
+            <img
+              src={Logo}
+              alt="PadiBook Logo"
+              className="mx-auto mb-4 w-20 h-20 object-contain"
+            />
             <h1 className="text-3xl font-extrabold text-slate-800">PadiBook</h1>
             <p className="text-sm text-slate-500">
-              Masuk untuk melanjutkan ke dashboard
+              Masuk untuk melanjutkan ke aplikasi
             </p>
           </div>
 
+          {/* Form login */}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">

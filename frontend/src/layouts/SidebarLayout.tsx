@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type JSX } from "react";
 import { Layout, Menu, Button, Grid, Drawer } from "antd";
 import {
   DashboardOutlined,
@@ -7,6 +7,7 @@ import {
   SettingOutlined,
   FileTextOutlined,
   MenuOutlined,
+  DollarOutlined,
 } from "@ant-design/icons";
 import { useAuth } from "../context/useAuth";
 import Dashboard from "../components/Dashboard";
@@ -16,21 +17,26 @@ import UserManagement from "../components/UserManagement";
 import Settings from "../components/Settings";
 import BackupRestore from "../components/BackupRestore";
 import { usePreference } from "../context/PreferenceContext";
+import Logo from "../assets/PadiBookV1.png";
 
 const { Header, Sider, Content } = Layout;
 const { useBreakpoint } = Grid;
+
+type Role = "superadmin" | "admin" | "viewer";
+interface MenuItem {
+  key: string;
+  label: string;
+  icon: JSX.Element;
+}
 
 export default function SidebarLayout() {
   const { role, logout } = useAuth();
   const [selectedKey, setSelectedKey] = useState("dashboard");
   const { language } = usePreference();
   const screens = useBreakpoint();
-
-  // NEW: control drawer sidebar in mobile
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const normalizedRole = role?.toLowerCase() ?? "viewer";
-
+  const normalizedRole: Role = (role?.toLowerCase() as Role) ?? "viewer";
   const labels = {
     dashboard: language === "en" ? "Dashboard" : "Dasbor",
     transactions: language === "en" ? "Transactions" : "Transaksi",
@@ -40,7 +46,7 @@ export default function SidebarLayout() {
     backup: language === "en" ? "Backup & Restore" : "Cadangkan & Pulihkan",
   };
 
-  const menus = {
+  const menus: Record<Role, MenuItem[]> = {
     superadmin: [
       {
         key: "dashboard",
@@ -50,7 +56,7 @@ export default function SidebarLayout() {
       {
         key: "transactions",
         label: labels.transactions,
-        icon: <FileTextOutlined />,
+        icon: <DollarOutlined />,
       },
       { key: "report", label: labels.report, icon: <FileTextOutlined /> },
       { key: "users", label: labels.users, icon: <UserOutlined /> },
@@ -66,7 +72,7 @@ export default function SidebarLayout() {
       {
         key: "transactions",
         label: labels.transactions,
-        icon: <FileTextOutlined />,
+        icon: <DollarOutlined />,
       },
       { key: "report", label: labels.report, icon: <FileTextOutlined /> },
       { key: "settings", label: labels.settings, icon: <SettingOutlined /> },
@@ -80,7 +86,7 @@ export default function SidebarLayout() {
       {
         key: "transactions",
         label: labels.transactions,
-        icon: <FileTextOutlined />,
+        icon: <DollarOutlined />,
       },
       { key: "settings", label: labels.settings, icon: <SettingOutlined /> },
     ],
@@ -88,25 +94,36 @@ export default function SidebarLayout() {
 
   const roleMenus = menus[normalizedRole] ?? [];
 
-  // === RENDER SIDEBAR MENU CONTENT (reused for sider & drawer)
   const SidebarContent = (
     <div style={{ padding: 16 }}>
+      {/* Logo + Title */}
       <div
         style={{
-          height: 48,
           marginBottom: 12,
-          fontSize: 20,
-          fontWeight: "bold",
           textAlign: "center",
-          color: "#fff",
           borderBottom: "1px solid rgba(255,255,255,0.15)",
+          paddingBottom: 8,
         }}
       >
-        🌾 PadiBook V.1
+        <img
+          src={Logo}
+          alt="PadiBook Logo"
+          style={{
+            width: 48,
+            height: 48,
+            objectFit: "contain",
+            margin: "0 auto 8px",
+          }}
+        />
+        <div style={{ fontSize: 18, fontWeight: "bold", color: "#fff" }}>
+          PadiBook V.1
+        </div>
       </div>
 
+      {/* Role badge */}
       <div
         style={{
+          width: "100%",
           textAlign: "center",
           marginBottom: 16,
           fontSize: 14,
@@ -123,6 +140,7 @@ export default function SidebarLayout() {
         {normalizedRole === "viewer" && "Viewer"}
       </div>
 
+      {/* Menu */}
       <Menu
         theme="dark"
         mode="inline"
@@ -131,8 +149,6 @@ export default function SidebarLayout() {
         style={{ background: "transparent" }}
         onClick={(e) => {
           setSelectedKey(e.key);
-
-          // NEW: auto-close sidebar on mobile
           if (screens.xs) setMobileOpen(false);
         }}
       />
@@ -147,7 +163,6 @@ export default function SidebarLayout() {
 
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      {/* ===== DESKTOP FIXED SIDEBAR ===== */}
       {!screens.xs && (
         <Sider
           width={260}
@@ -165,7 +180,6 @@ export default function SidebarLayout() {
         </Sider>
       )}
 
-      {/* ===== MOBILE DRAWER SIDEBAR ===== */}
       {screens.xs && (
         <Drawer
           placement="left"
@@ -185,7 +199,6 @@ export default function SidebarLayout() {
           transition: "margin-left .3s",
         }}
       >
-        {/* ===== STICKY HEADER WITH FLOATING TOGGLE ===== */}
         <Header
           style={{
             background: "var(--surface)",
@@ -196,7 +209,6 @@ export default function SidebarLayout() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center" }}>
-            {/* MOBILE FLOATING SIDEBAR BUTTON */}
             {screens.xs && (
               <Button
                 shape="circle"
@@ -211,7 +223,6 @@ export default function SidebarLayout() {
                 }}
               />
             )}
-
             <h1 style={{ margin: 0, fontSize: 20 }}>
               {roleMenus.find((m) => m.key === selectedKey)?.label ?? "Menu"}
             </h1>

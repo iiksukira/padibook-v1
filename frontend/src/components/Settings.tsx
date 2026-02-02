@@ -1,13 +1,29 @@
 import { useEffect, useState } from "react";
-import { Card, Form, Input, Button, Select, Switch, message } from "antd";
+import {
+  Card,
+  Form,
+  Input,
+  Button,
+  Select,
+  Switch,
+  message,
+  InputNumber,
+} from "antd";
 import axios from "axios";
 import { useAuth } from "../context/useAuth";
 import { usePreference } from "../context/PreferenceContext";
 
 export default function Settings() {
-  const { token } = useAuth();
+  const { token, role } = useAuth();
   const [form] = Form.useForm();
-  const { language, theme, setLanguage, setTheme } = usePreference();
+  const {
+    language,
+    theme,
+    setLanguage,
+    setTheme,
+    shippingRatePerKm,
+    setShippingRatePerKm,
+  } = usePreference();
 
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPref, setSavingPref] = useState(false);
@@ -43,6 +59,8 @@ export default function Settings() {
           const pref = prefRes.data;
           if (pref.language) setLanguage(pref.language);
           if (pref.theme) setTheme(pref.theme);
+          if (pref.shipping_rate_per_km != null)
+            setShippingRatePerKm(Number(pref.shipping_rate_per_km));
         } catch (e) {}
       } catch (err: any) {
         console.error("Gagal load profile/preferences:", err);
@@ -58,17 +76,17 @@ export default function Settings() {
       await axios.put(
         "http://localhost:3000/profile",
         { username: values.username, password: values.password },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
       );
       message.success(
-        language === "en" ? "Profile updated" : "Profil berhasil diperbarui"
+        language === "en" ? "Profile updated" : "Profil berhasil diperbarui",
       );
     } catch (err: any) {
       message.error(
         (language === "en"
           ? "Failed to update profile: "
           : "Gagal update profil: ") +
-          (err?.response?.data?.message || err.message)
+          (err?.response?.data?.message || err.message),
       );
     } finally {
       setSavingProfile(false);
@@ -80,22 +98,25 @@ export default function Settings() {
     try {
       await axios.post(
         "http://localhost:3000/preferences",
-        { language, theme },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { language, theme, shipping_rate_per_km: shippingRatePerKm },
+        { headers: { Authorization: `Bearer ${token}` } },
       );
       setLanguage(language);
       setTheme(theme);
+      setShippingRatePerKm(shippingRatePerKm);
       localStorage.setItem("app_language", language);
       localStorage.setItem("app_theme", theme);
       message.success(
-        language === "en" ? "Preferences saved" : "Preferensi berhasil disimpan"
+        language === "en"
+          ? "Preferences saved"
+          : "Preferensi berhasil disimpan",
       );
     } catch (err: any) {
       message.error(
         (language === "en"
           ? "Failed to save preferences: "
           : "Gagal simpan preferensi: ") +
-          (err?.response?.data?.message || err.message)
+          (err?.response?.data?.message || err.message),
       );
     } finally {
       setSavingPref(false);
@@ -167,6 +188,26 @@ export default function Settings() {
               </Select.Option>
             </Select>
           </Form.Item>
+          {role && (role === "admin" || role === "superadmin") && (
+            <Form.Item
+              label={
+                language === "en"
+                  ? "Shipping rate per km"
+                  : "Biaya kirim per km"
+              }
+            >
+              <InputNumber
+                min={0}
+                value={shippingRatePerKm ?? undefined}
+                formatter={(v) => `${v}`}
+                parser={(v) => Number(v ?? 0)}
+                onChange={(val) =>
+                  setShippingRatePerKm(val === undefined ? null : Number(val))
+                }
+                style={{ width: 200 }}
+              />
+            </Form.Item>
+          )}
           <Button
             className="btn-primary"
             onClick={handleSavePreferences}

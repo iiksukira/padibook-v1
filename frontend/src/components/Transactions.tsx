@@ -8,6 +8,7 @@ import {
   DatePicker,
   message,
   Modal,
+  InputNumber,
 } from "antd";
 import {
   getTransactions,
@@ -26,7 +27,7 @@ interface TransactionsProps {
 
 export default function Transactions({ mode = "crud" }: TransactionsProps) {
   const { token } = useAuth();
-  const { language, theme } = usePreference();
+  const { language, theme, shippingRatePerKm } = usePreference();
 
   const [transactions, setTransactions] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -78,6 +79,8 @@ export default function Transactions({ mode = "crud" }: TransactionsProps) {
       date: language === "en" ? "Date" : "Tanggal",
       qty: language === "en" ? "Qty (kg)" : "Qty (kg)",
       price: language === "en" ? "Price per kg" : "Harga per kg",
+      shippingCost: language === "en" ? "Shipping Cost" : "Biaya Kirim",
+      distance: language === "en" ? "Distance (km)" : "Jarak (km)",
       editTitle: language === "en" ? "Edit Transaction" : "Edit Transaksi",
       actions: language === "en" ? "Actions" : "Aksi",
       buy: language === "en" ? "Buy" : "Beli",
@@ -94,6 +97,14 @@ export default function Transactions({ mode = "crud" }: TransactionsProps) {
         ...t,
         qty_kg: Number(t.qty_kg) || 0,
         price_per_kg: Number(t.price_per_kg) || 0,
+        shipping_cost_total:
+          Number(t.shipping_cost_total ?? t.shipping_cost) || 0,
+        distance_km: Number(t.distance_km) || 0,
+        shipping_cost_per_km:
+          Number(t.distance_km) > 0
+            ? (Number(t.shipping_cost_total ?? t.shipping_cost) || 0) /
+              Number(t.distance_km)
+            : null,
         total: Number(t.total ?? t.qty_kg * t.price_per_kg) || 0,
       }));
       setTransactions(normalized);
@@ -111,7 +122,11 @@ export default function Transactions({ mode = "crud" }: TransactionsProps) {
         values.date.format("YYYY-MM-DD"),
         Number(values.qty_kg),
         Number(values.price_per_kg),
-        token!
+        token!,
+        values.shipping_cost_total
+          ? Number(values.shipping_cost_total)
+          : undefined,
+        values.distance_km ? Number(values.distance_km) : undefined,
       );
       message.success(L.addSuccess);
       form.resetFields();
@@ -129,7 +144,11 @@ export default function Transactions({ mode = "crud" }: TransactionsProps) {
         values.date.format("YYYY-MM-DD"),
         Number(values.qty_kg),
         Number(values.price_per_kg),
-        token!
+        token!,
+        values.shipping_cost_total
+          ? Number(values.shipping_cost_total)
+          : undefined,
+        values.distance_km ? Number(values.distance_km) : undefined,
       );
       message.success(L.updateSuccess);
       setEditing(null);
@@ -186,6 +205,13 @@ export default function Transactions({ mode = "crud" }: TransactionsProps) {
       render: (val: number) => formatRupiah(val),
     },
     {
+      title: language === "en" ? "Ship cost/km" : "Biaya Kirim/km",
+      dataIndex: "shipping_cost_per_km",
+      key: "shipping_cost_per_km",
+      render: (val: number | null) =>
+        val === null ? (language === "en" ? "N/A" : "N/A") : formatRupiah(val),
+    },
+    {
       title: language === "en" ? "Total" : "Total",
       dataIndex: "total",
       key: "total",
@@ -226,7 +252,12 @@ export default function Transactions({ mode = "crud" }: TransactionsProps) {
       {/* Form Tambah */}
       {mode === "crud" && (
         <div className="app-card mb-6">
-          <Form form={form} layout="vertical" onFinish={handleSubmit}>
+          <Form
+            form={form}
+            layout="vertical"
+            onFinish={handleSubmit}
+            initialValues={{ date: dayjs() }}
+          >
             <Form.Item
               label={L.labels.type}
               name="type"
@@ -242,7 +273,7 @@ export default function Transactions({ mode = "crud" }: TransactionsProps) {
               name="date"
               rules={[{ required: true }]}
             >
-              <DatePicker defaultValue={dayjs()} format="YYYY-MM-DD" />
+              <DatePicker format="YYYY-MM-DD" />
             </Form.Item>
             <Form.Item
               label={L.labels.qty}
@@ -257,6 +288,23 @@ export default function Transactions({ mode = "crud" }: TransactionsProps) {
               rules={[{ required: true }]}
             >
               <Input type="number" />
+            </Form.Item>
+            <Form.Item label={L.labels.shippingCost} name="shipping_cost_total">
+              <InputNumber disabled style={{ width: 240 }} />
+            </Form.Item>
+            <Form.Item label={L.labels.distance} name="distance_km">
+              <Input
+                type="number"
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  if (!Number.isFinite(v) || v <= 0 || !shippingRatePerKm) {
+                    form.setFieldsValue({ shipping_cost_total: undefined });
+                    return;
+                  }
+                  const cost = Math.round(v * Number(shippingRatePerKm));
+                  form.setFieldsValue({ shipping_cost_total: cost });
+                }}
+              />
             </Form.Item>
             <Button htmlType="submit" className="btn-primary">
               {L.addButton}
@@ -277,6 +325,8 @@ export default function Transactions({ mode = "crud" }: TransactionsProps) {
               date: dayjs(editing.date),
               qty_kg: editing.qty_kg,
               price_per_kg: editing.price_per_kg,
+              shipping_cost_total: editing.shipping_cost_total,
+              distance_km: editing.distance_km,
             }}
             onFinish={handleUpdate}
           >
@@ -311,6 +361,23 @@ export default function Transactions({ mode = "crud" }: TransactionsProps) {
             >
               <Input type="number" />
             </Form.Item>
+            <Form.Item label={L.labels.shippingCost} name="shipping_cost_total">
+              <InputNumber disabled style={{ width: 240 }} />
+            </Form.Item>
+            <Form.Item label={L.labels.distance} name="distance_km">
+              <Input
+                type="number"
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  if (!Number.isFinite(v) || v <= 0 || !shippingRatePerKm) {
+                    editForm.setFieldsValue({ shipping_cost_total: undefined });
+                    return;
+                  }
+                  const cost = Math.round(v * Number(shippingRatePerKm));
+                  editForm.setFieldsValue({ shipping_cost_total: cost });
+                }}
+              />
+            </Form.Item>
             <Button htmlType="submit" className="btn-primary">
               {L.saveChanges}
             </Button>
@@ -337,7 +404,7 @@ export default function Transactions({ mode = "crud" }: TransactionsProps) {
               });
               return (
                 <Table.Summary.Row>
-                  <Table.Summary.Cell index={0} colSpan={4}>
+                  <Table.Summary.Cell index={0} colSpan={5}>
                     <strong>
                       {language === "en" ? "Page Total" : "Total Transaksi"}
                     </strong>
